@@ -1,6 +1,6 @@
 // MASSAI ARCHIVE PRO - service worker (offline + safe updates). Edwin Brown Massai, Copyright (c) 2026.
 // Data (faili, picha, mipangilio) ziko kwenye IndexedDB - service worker hii haizigusi kamwe.
-const BASE_VER="1.4.3";const BASE="massai-archive-base-"+BASE_VER;const META="massai-archive-meta";
+const BASE_VER="1.4.4";const BASE="massai-archive-base-"+BASE_VER;const META="massai-archive-meta";
 const SHELL=["./","./index.html","./version.json","./manifest.webmanifest","./sw.js","./assets/icon-192.png","./assets/icon-512.png","./assets/icon-64.png","./assets/owner.png","./assets/lib/pdf.min.js","./assets/lib/pdf.worker.min.js","./assets/lib/mammoth.browser.min.js","./assets/lib/jszip.min.js"];
 const verN=v=>String(v||0).split(".").map(Number).reduce((a,x,i)=>a+(x||0)*Math.pow(1000,3-i),0);
 const abs=p=>new URL(p,self.registration.scope).href;

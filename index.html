@@ -854,20 +854,31 @@ const Img={on:false,s:1,x:0,y:0,r:0,show:null,
 const loaded={};function loadScript(src){return loaded[src]||(loaded[src]=new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>{loaded[src]=null;rej(new Error(src))};document.head.appendChild(s)}))}
 async function loadPdfJs(){if(window.pdfjsLib)return;if(location.protocol==="file:")await loadScript("assets/lib/pdf.worker.min.js");await loadScript("assets/lib/pdf.min.js");pdfjsLib.GlobalWorkerOptions.workerSrc="assets/lib/pdf.worker.min.js"}
 
+// Android (APK): sauti ya kusoma kupitia Text-to-Speech ya simu (WebView haina speechSynthesis)
+(function(){if(window.speechSynthesis||typeof window.MassaiAndroid==="undefined"||!MassaiAndroid.speak)return;
+ let seq=0,last=null;const cbs={};
+ window.__ttsDone=(id,err)=>{const u=cbs[id];delete cbs[id];if(!u)return;if(err){u.onerror&&u.onerror({error:err})}else{u.onend&&u.onend({})}};
+ window.SpeechSynthesisUtterance=function(t){this.text=t;this.lang="";this.rate=1;this.volume=1;this.voice=null;this.onend=null;this.onerror=null};
+ const V=[{name:"Android - Kiswahili",lang:"sw-TZ"},{name:"Android - English",lang:"en-GB"}];
+ window.speechSynthesis={onvoiceschanged:null,
+  getVoices(){return V.filter(v=>{try{return MassaiAndroid.hasLang(v.lang)}catch(e){return true}})},
+  speak(u){last=u;const id="u"+(++seq);cbs[id]=u;try{MassaiAndroid.speak(String(u.text||""),(u.voice&&u.voice.lang)||u.lang||"en-GB",+u.rate||1,u.volume==null?1:+u.volume,id)}catch(e){delete cbs[id];u.onerror&&u.onerror({error:"native"})}},
+  cancel(){for(const k in cbs)delete cbs[k];try{MassaiAndroid.stop()}catch(e){}},
+  pause(){this.cancel()},resume(){if(last)this.speak(last)}}})();
 // ===================================================================== VOICE READER (Kiswahili / English)
 const Reader={lang:LS.ma_rlang||LANG,text:"",parts:[],i:0,speaking:false,paused:false,vol:1,rate:+LS.ma_rate||1,voiceName:LS.ma_voice||"",
- voices(){const all=speechSynthesis.getVoices();const want=this.lang==="sw"?/^sw/i:/^en/i;const m=all.filter(v=>want.test(v.lang));return m.length?m:all},
+ voices(){const all=window.speechSynthesis?speechSynthesis.getVoices():[];const want=this.lang==="sw"?/^sw/i:/^en/i;const m=all.filter(v=>want.test(v.lang));return m.length?m:all},
  setLang(l){this.lang=l;LS.ma_rlang=l;this.voiceName="";if(this.speaking){this.stop()}},
  split(t){return(t.replace(/\s+/g," ").match(/[^.!?;:\n]+[.!?;:]*|\n+/g)||[]).map(s=>s.trim()).filter(Boolean)},
- toggle(){if(!("speechSynthesis"in window))return toast(L("Kifaa hiki hakina msomaji wa sauti","This device has no voice reader"));
+ toggle(){if(!window.speechSynthesis)return toast(L("Kifaa hiki hakina msomaji wa sauti","This device has no voice reader"));
   if(this.speaking&&!this.paused){speechSynthesis.pause();this.paused=true;this.ui();return}if(this.speaking&&this.paused){speechSynthesis.resume();this.paused=false;this.ui();return}
   this.parts=this.split(this.text);if(!this.parts.length)return toast(L("Andika au chagua nyaraka kwanza","Type or choose a document first"));if(this.i>=this.parts.length)this.i=0;this.speaking=true;this.paused=false;this.say()},
- say(){speechSynthesis.cancel();if(this.i>=this.parts.length){this.speaking=false;this.i=0;this.ui();return}const u=new SpeechSynthesisUtterance(this.parts[this.i]);
+ say(){if(!window.speechSynthesis)return;speechSynthesis.cancel();if(this.i>=this.parts.length){this.speaking=false;this.i=0;this.ui();return}const u=new SpeechSynthesisUtterance(this.parts[this.i]);
   const vs=this.voices();const v=vs.find(x=>x.name===this.voiceName)||vs[0];if(v){u.voice=v;u.lang=v.lang}else u.lang=this.lang==="sw"?"sw-TZ":"en-GB";
   u.rate=this.rate;u.volume=this.vol;u.onend=()=>{if(!this.speaking||this.paused)return;this.i++;this.say()};u.onerror=e=>{if(e.error!=="interrupted"&&e.error!=="canceled"){this.i++;if(this.speaking)this.say()}};
   speechSynthesis.speak(u);this.ui()},
  jump(d){if(!this.parts.length)this.parts=this.split(this.text);this.i=Math.max(0,Math.min(this.parts.length-1,this.i+d));if(this.speaking){this.paused=false;this.say()}else this.ui()},
- stop(){this.speaking=false;this.paused=false;speechSynthesis.cancel();this.i=0;this.ui()},
+ stop(){this.speaking=false;this.paused=false;if(window.speechSynthesis)speechSynthesis.cancel();this.i=0;this.ui()},
  ui(){const n=$("rNow");if(n){const p=this.parts;n.innerHTML=p.length?`<small style="opacity:.75">${this.i+1} / ${p.length}</small><br>`+(p[this.i-1]?`<span style="opacity:.55">${esc(p[this.i-1])} </span>`:"")+`<mark>${esc(p[this.i]||"")}</mark> <span style="opacity:.55">${esc(p[this.i+1]||"")}</span>`:L("Bonyeza ▶ kuanza kusoma.","Press ▶ to start reading.")}
   ["rPlay","hPlay"].forEach(id=>{const b=$(id);if(b)b.innerHTML=ic(this.speaking&&!this.paused?"pause":"play")})},
  async loadFile(f){try{const b=await fileBlob(f);let t="";toast(L("Inasoma maandishi ya faili...","Reading the file's text..."));
@@ -877,9 +888,9 @@ const Reader={lang:LS.ma_rlang||LANG,text:"",parts:[],i:0,speaking:false,paused:
   else if(isText(f)){t=await b.text();if(/^html?$/.test(extOf(f.name))){const d=document.createElement("div");d.innerHTML=t;t=d.textContent}}
   else{toast(L("Faili hili halina maandishi ya kusoma","This file has no text to read"));return}
   this.stop();this.text=t;this.parts=this.split(t);this.i=0;if($("rTxt"))$("rTxt").value=t.slice(0,2e5);$("rFile")&&($("rFile").textContent="📄 "+f.name);this.ui();toast("✔ "+this.parts.length+L(" sentensi tayari kusomwa"," sentences ready to read"))}catch(e){toast("✖ "+e.message)}}};
-if("speechSynthesis"in window)speechSynthesis.onvoiceschanged=()=>{if(route.v==="reader")fillVoices()};
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{if(route.v==="reader")fillVoices()};
 function fillVoices(){const s=$("rVoice");if(!s)return;const vs=Reader.voices();s.innerHTML=vs.map(v=>`<option ${v.name===Reader.voiceName?"selected":""}>${esc(v.name)} (${esc(v.lang)})</option>`).join("")||`<option>${L("Hakuna sauti","No voices")}</option>`;
- const hasSw=speechSynthesis.getVoices().some(v=>/^sw/i.test(v.lang));$("rWarn").style.display=Reader.lang==="sw"&&!hasSw?"block":"none"}
+ const hasSw=(window.speechSynthesis?speechSynthesis.getVoices():[]).some(v=>/^sw/i.test(v.lang));$("rWarn").style.display=Reader.lang==="sw"&&!hasSw?"block":"none"}
 function vReader(){const docs=FILES.filter(f=>visible(f)&&(isPdf(f)||isDocx(f)||isText(f)));
  return`<div class="pg"><h2>${ic("voice")} ${T("vreader")}</h2><div class="card"><b>${T("sellang")}</b><div class="radio"><label><input type="radio" name="rl" value="sw" ${Reader.lang==="sw"?"checked":""}> Kiswahili</label><label><input type="radio" name="rl" value="en" ${Reader.lang==="en"?"checked":""}> English</label></div>
  <label class="fl">${L("Chagua nyaraka kutoka kwenye archive","Choose a document from the archive")}</label><select class="in" id="rDoc"><option value="">— ${docs.length} ${L("nyaraka (PDF, Word, TXT)","documents (PDF, Word, TXT)")} —</option>${docs.map((f,i)=>`<option value="${f.id}">${esc(cname(CAT(f.cat)))} › ${esc(f.name)}</option>`).join("")}</select>
@@ -1047,7 +1058,7 @@ function playIntro(){return new Promise(res=>{const f=$("intro"),v=$("introV");f
 const IS_PC=location.hostname==="127.0.0.1"&&location.port==="47095";
 const capApp=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;
 const IS_APK=()=>typeof window.MassaiAndroid!=="undefined"||!!capApp();
-function exitApp(){speechSynthesis&&speechSynthesis.cancel();Scanner.stop();Cam.stop();$("bye").classList.add("on");
+function exitApp(){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}try{Scanner.stop();Cam.stop()}catch(e){}$("bye").classList.add("on");
  if(IS_PC)setTimeout(()=>fetch("/__exit",{headers:{"X-Massai":"1"}}).catch(()=>{}),1600);
  else if(typeof window.MassaiAndroid!=="undefined")setTimeout(()=>{try{MassaiAndroid.exit()}catch(e){}},1300);
  else if(capApp())setTimeout(()=>{try{capApp().exitApp()}catch(e){}},1300);
@@ -1286,7 +1297,7 @@ function bindThemes(root){(root||document).querySelectorAll("[data-th]").forEach
 function themePick(){modal("🎨 "+L("Chagua Mandhari","Choose a Theme"),themeGrid()+`<p class="note">${L("Mandhari yanabadilisha rangi tu - faili na mipangilio yako havibadiliki.","Themes only change colours - your files and settings stay the same.")}</p>`);bindThemes($("modB"))}
 
 // ===================================================================== v1.4: RECEIVE UPDATES (POKEA MABORESHO)
-const APP_VER="1.4.3";
+const APP_VER="1.4.4";
 const UPD_DEF="https://edwinmasai-collab.github.io/massai-archive/";   // anwani ya seva ya maboresho (mf. GitHub Pages) - inaweza kuwekwa kwenye Mipangilio
 const verN=v=>String(v||0).split(".").map(Number).reduce((a,x,i)=>a+(x||0)*Math.pow(1000,3-i),0);
 const Upd={info:null,

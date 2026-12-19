@@ -1,19 +1,18 @@
 {
  "app": "MASSAI ARCHIVE PRO",
- "version": "1.4.3",
+ "version": "1.4.4",
  "date": "2026-12-19",
- "size": 4924377,
- "zip": "MASSAI_ARCHIVE_PRO_v1.4.3.zip",
+ "size": 4925682,
+ "zip": "MASSAI_ARCHIVE_PRO_v1.4.4.zip",
  "notes": [
-  "Kitufe cha Toka kinafunga APK (hata bila mtandao)",
-  "Kitufe cha nyuma (Back): kinarudi nyuma na kuuliza kabla ya kutoka",
-  "Maboresho yanapakuliwa mapya kabisa kutoka seva"
+  "Kitufe cha Toka kimerekebishwa kwenye APK",
+  "Msomaji wa sauti unatumia sauti ya Android (Text-to-Speech) kwenye APK"
  ],
  "files": [
   {
    "p": "index.html",
-   "h": "1ec890814efeb6be",
-   "s": 203646
+   "h": "fa323930f5a4348a",
+   "s": 204951
   },
   {
    "p": "manifest.webmanifest",
@@ -22,7 +21,7 @@
   },
   {
    "p": "sw.js",
-   "h": "cae7d5087d4c4cbd",
+   "h": "8710d3e728957286",
    "s": 4034
   },
   {
