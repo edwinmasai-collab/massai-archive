@@ -47,6 +47,7 @@ jobs:
           HTML
           npx cap add android
           npx cap sync android
+          cp ../.github/android/MainActivity.java android/app/src/main/java/tz/massai/archivepro/MainActivity.java
       - name: Ruhusa (kamera, sauti, mafaili) na ikoni
         run: |
           M=build/android/app/src/main/AndroidManifest.xml

@@ -1,13 +1,13 @@
 // MASSAI ARCHIVE PRO - service worker (offline + safe updates). Edwin Brown Massai, Copyright (c) 2026.
 // Data (faili, picha, mipangilio) ziko kwenye IndexedDB - service worker hii haizigusi kamwe.
-const BASE_VER="1.4.2";const BASE="massai-archive-base-"+BASE_VER;const META="massai-archive-meta";
+const BASE_VER="1.4.3";const BASE="massai-archive-base-"+BASE_VER;const META="massai-archive-meta";
 const SHELL=["./","./index.html","./version.json","./manifest.webmanifest","./sw.js","./assets/icon-192.png","./assets/icon-512.png","./assets/icon-64.png","./assets/owner.png","./assets/lib/pdf.min.js","./assets/lib/pdf.worker.min.js","./assets/lib/mammoth.browser.min.js","./assets/lib/jszip.min.js"];
 const verN=v=>String(v||0).split(".").map(Number).reduce((a,x,i)=>a+(x||0)*Math.pow(1000,3-i),0);
 const abs=p=>new URL(p,self.registration.scope).href;
 async function getMeta(k){const c=await caches.open(META);const r=await c.match(abs("__"+k+"__"));return r?r.text():null}
 async function setMeta(k,v){const c=await caches.open(META);if(v==null)return c.delete(abs("__"+k+"__"));return c.put(abs("__"+k+"__"),new Response(String(v)))}
 async function current(){return (await getMeta("current"))||BASE}
-self.addEventListener("install",e=>{e.waitUntil(caches.open(BASE).then(c=>c.addAll(SHELL)).catch(()=>{}));self.skipWaiting()});
+self.addEventListener("install",e=>{e.waitUntil(caches.open(BASE).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:"reload"})))).catch(()=>{}));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil((async()=>{
  // a newer program installed by hand replaces older downloaded updates
  const cv=await getMeta("curver");if(!cv||verN(cv)<=verN(BASE_VER)){await setMeta("current",null);await setMeta("curver",null)}

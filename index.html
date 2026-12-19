@@ -1046,17 +1046,21 @@ function playIntro(){return new Promise(res=>{const f=$("intro"),v=$("introV");f
  v.muted=false;v.play().then(()=>{$("introTap").style.display="none"}).catch(()=>{$("introTap").style.display="flex";$("introTap").onclick=start});setTimeout(()=>{if(!done&&v.paused&&$("introTap").style.display==="none")end()},20000)})}
 const IS_PC=location.hostname==="127.0.0.1"&&location.port==="47095";
 const capApp=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;
+const IS_APK=()=>typeof window.MassaiAndroid!=="undefined"||!!capApp();
 function exitApp(){speechSynthesis&&speechSynthesis.cancel();Scanner.stop();Cam.stop();$("bye").classList.add("on");
  if(IS_PC)setTimeout(()=>fetch("/__exit",{headers:{"X-Massai":"1"}}).catch(()=>{}),1600);
+ else if(typeof window.MassaiAndroid!=="undefined")setTimeout(()=>{try{MassaiAndroid.exit()}catch(e){}},1300);
  else if(capApp())setTimeout(()=>{try{capApp().exitApp()}catch(e){}},1300);
- else try{window.close()}catch(e){}}
-// Android (APK): kitufe cha nyuma (back) - funga dirisha lililo wazi, rudi mwanzo, kisha uliza kutoka
-try{if(capApp())capApp().addListener("backButton",()=>{
- if($("bye").classList.contains("on")){capApp().exitApp();return}
- if($("viewer").classList.contains("on")){closeViewer();return}
- if($("mod").classList.contains("on")){closeModal(true);return}
- if(route.v!=="home"){go("home");return}
- if(confirm(L("Unataka kutoka MASSAI ARCHIVE PRO?","Exit MASSAI ARCHIVE PRO?")))exitApp()})}catch(e){}
+ else{try{window.close()}catch(e){}if(/Android/i.test(navigator.userAgent))setTimeout(()=>toast(L("Bonyeza kitufe cha nyuma (Back) cha simu kufunga","Press the phone's Back button to close"),5000),1500)}}
+// Android (APK): kitufe cha nyuma (back). Kinarudisha 'exit' ili Android ifunge app, au 'handled'.
+window.massaiBack=function(){
+ if($("bye").classList.contains("on"))return"exit";
+ if($("viewer").classList.contains("on")){closeViewer();return"handled"}
+ if($("mod").classList.contains("on")){closeModal(true);return"handled"}
+ if(route.v!=="home"){go("home");return"handled"}
+ modal("⏻ "+L("Kutoka","Exit"),`<p style="font-size:17px;margin-top:0">${L("Unataka kutoka MASSAI ARCHIVE PRO?","Do you want to exit MASSAI ARCHIVE PRO?")}</p><div class="row" style="justify-content:flex-end"><button class="btn w" data-close>${L("Hapana","No")}</button><button class="btn r" id="exYes">⏻ ${L("Ndiyo, toka","Yes, exit")}</button></div>`);
+ $("exYes").onclick=()=>{closeModal(true);exitApp()};return"handled"};
+try{if(capApp()&&typeof window.MassaiAndroid==="undefined")capApp().addListener("backButton",()=>{if(massaiBack()==="exit")capApp().exitApp()})}catch(e){}
 $("sideExit").onclick=exitApp;$("wExit").onclick=exitApp;$("wMin").onclick=()=>{if(document.fullscreenElement)document.exitFullscreen()};$("wFull").onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
 window.addEventListener("popstate",()=>{if($("viewer").classList.contains("on"))closeViewer()});
 
@@ -1282,7 +1286,7 @@ function bindThemes(root){(root||document).querySelectorAll("[data-th]").forEach
 function themePick(){modal("🎨 "+L("Chagua Mandhari","Choose a Theme"),themeGrid()+`<p class="note">${L("Mandhari yanabadilisha rangi tu - faili na mipangilio yako havibadiliki.","Themes only change colours - your files and settings stay the same.")}</p>`);bindThemes($("modB"))}
 
 // ===================================================================== v1.4: RECEIVE UPDATES (POKEA MABORESHO)
-const APP_VER="1.4.2";
+const APP_VER="1.4.3";
 const UPD_DEF="https://edwinmasai-collab.github.io/massai-archive/";   // anwani ya seva ya maboresho (mf. GitHub Pages) - inaweza kuwekwa kwenye Mipangilio
 const verN=v=>String(v||0).split(".").map(Number).reduce((a,x,i)=>a+(x||0)*Math.pow(1000,3-i),0);
 const Upd={info:null,
