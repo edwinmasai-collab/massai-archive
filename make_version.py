@@ -6,10 +6,10 @@ app, ver = sys.argv[1], sys.argv[2]
 notes = sys.argv[3:] or []
 files = []; total = 0
 for dp, dn, fn in os.walk(app):
-    dn.sort()
+    dn[:] = sorted(d for d in dn if not d.startswith("."))
     for f in sorted(fn):
         p = os.path.relpath(os.path.join(dp, f), app).replace(os.sep, "/")
-        if p in ("version.json",) or f.endswith((".sh", ".txt")): continue
+        if p in ("version.json", "README.md", "make_version.py") or f.startswith(".") or f.endswith((".sh", ".txt")): continue
         b = open(os.path.join(dp, f), "rb").read(); total += len(b)
         files.append({"p": p, "h": hashlib.sha1(b).hexdigest()[:16], "s": len(b)})
 files.append({"p": "version.json"})

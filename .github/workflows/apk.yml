@@ -23,7 +23,7 @@ jobs:
           rsync -a --exclude build --exclude .github --exclude '*.sh' --exclude '*.txt' --exclude '*.py' ./ build/www/
           cd build
           npm init -y >/dev/null
-          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/app@6
           cat > capacitor.config.json <<'JSON'
           {
             "appId": "tz.massai.archivepro",
@@ -59,6 +59,16 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk ../../MASSAI_ARCHIVE_PRO.apk
+      - name: Saini ya kudumu (ili APK mpya isakinishwe juu ya ya zamani bila kupoteza data)
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KS" ]; then echo "Hakuna ANDROID_KEYSTORE_B64 - APK imebaki na saini ya muda (debug)"; exit 0; fi
+          echo "$KS" | base64 -d > massai.jks
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/apksigner sign --ks massai.jks --ks-key-alias massai --ks-pass pass:massai2026 --key-pass pass:massai2026 --out signed.apk MASSAI_ARCHIVE_PRO.apk
+          $BT/apksigner verify signed.apk && mv signed.apk MASSAI_ARCHIVE_PRO.apk
+          rm -f massai.jks
       - uses: actions/upload-artifact@v4
         with: {name: MASSAI_ARCHIVE_PRO_APK, path: MASSAI_ARCHIVE_PRO.apk}
       - name: Weka APK kwenye Releases

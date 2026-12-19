@@ -1,19 +1,18 @@
 {
  "app": "MASSAI ARCHIVE PRO",
- "version": "1.4.1",
+ "version": "1.4.2",
  "date": "2026-12-19",
- "size": 4922868,
- "zip": "MASSAI_ARCHIVE_PRO_v1.4.1.zip",
+ "size": 4923520,
+ "zip": "MASSAI_ARCHIVE_PRO_v1.4.2.zip",
  "notes": [
-  "Toleo la PC (EXE) limeongezwa",
-  "Kitufe cha Toka kinafunga dirisha la programu ya PC",
-  "Anwani ya maboresho imewekwa tayari"
+  "Kitufe cha Toka kinafunga APK",
+  "Kitufe cha nyuma (back) cha simu kinafanya kazi"
  ],
  "files": [
   {
    "p": "index.html",
-   "h": "f4e7c5cab155fb42",
-   "s": 202177
+   "h": "ed5be0f02501e211",
+   "s": 202829
   },
   {
    "p": "manifest.webmanifest",
@@ -22,7 +21,7 @@
   },
   {
    "p": "sw.js",
-   "h": "b9f49da99918434c",
+   "h": "eabc66467bf0dc98",
    "s": 3994
   },
   {
