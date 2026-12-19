@@ -678,7 +678,7 @@ async function autoArrange(scope){let moved=0,sorted=0;const list=FILES.filter(f
 
 // ===================================================================== ROUTING / RENDER
 let route={v:"home"};
-async function go(v,extra){if(v==="exit"){exitApp();return}if(v==="themes"){themePick();return}if(v==="updates"){Upd.info?Upd.show():Upd.check(true);return}route=Object.assign({v},extra||{});
+async function go(v,extra){if(v==="exit"){exitApp();return}if(v==="themes"){themePick();return}if(v==="camera"&&!camOK())v="home";if(v==="updates"){Upd.info?Upd.show():Upd.check(true);return}route=Object.assign({v},extra||{});
  document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("on",b.dataset.go===v||(v==="cat"&&b.dataset.go==="library")));
  document.querySelectorAll("#bnav button").forEach(b=>b.classList.toggle("on",b.dataset.go===v||(v==="cat"&&b.dataset.go==="library")));
  window.scrollTo(0,0);render()}
@@ -707,7 +707,7 @@ function vHome(){const cnt=counts();const total=FILES.length,size=FILES.reduce((
   <button data-qa="arrange"><span class="mi" style="background:#7e57c2">${ic("arrange")}</span>${T("autoarr")}</button>
   <button data-gox="library"><span class="mi" style="background:#1565c0">${ic("folder")}</span>${L("Fungua Faili","Open File")}</button>
   <button data-gox="downloads"><span class="mi" style="background:#2e7d32">${ic("web")}</span>${T("dlweb")}</button>
-  <button data-gox="camera"><span class="mi" style="background:#e53935">📷</span>${L("Piga Picha","Take Photo")}</button></div></div></div>
+  ${camOK()?`<button data-gox="camera"><span class="mi" style="background:#e53935">📷</span>${L("Piga Picha","Take Photo")}</button>`:""}</div></div></div>
  <div><div class="panel vr"><div class="ph">${ic("voice")} ${T("vreader")}</div><div class="bd">
   <b>${T("sellang")}</b><div class="radio"><label><input type="radio" name="hl" value="sw" ${Reader.lang==="sw"?"checked":""}> Kiswahili</label><label><input type="radio" name="hl" value="en" ${Reader.lang==="en"?"checked":""}> English</label></div>
   <textarea class="ta" id="hTxt" placeholder="${esc(T("typeread"))}">${esc(Reader.text.slice(0,4000))}</textarea>
@@ -730,7 +730,7 @@ after.home=()=>{document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=
  document.querySelectorAll('input[name=hl]').forEach(r=>r.onchange=()=>Reader.setLang(r.value));
  $("hTxt").oninput=()=>{Reader.text=$("hTxt").value};$("hPlay").onclick=()=>{Reader.text=$("hTxt").value;Reader.toggle();setTimeout(()=>{const b=$("hPlay");if(b)b.innerHTML=ic(Reader.speaking&&!Reader.paused?"pause":"play")},150)};
  $("hPrev").onclick=()=>Reader.jump(-1);$("hNext").onclick=()=>Reader.jump(1);$("hVol").oninput=()=>Reader.vol=+$("hVol").value}
-function uploadAsk(){modal(ic("up")+" "+T("upload"),`<label class="fl">${L("Weka kwenye kundi","Save into category")}</label><select class="in" id="upCat"><option value="auto">⚡ ${L("Panga kiotomatiki (kwa aina ya faili)","Auto-sort (by file type)")}</option>${CATS.map(c=>c.subs?c.subs.map(s=>`<option value="${c.k}|${s[0]}">${esc(cname(c))} › ${esc(s[1][LANG==="en"?1:0])}</option>`).join(""):`<option value="${c.k}|">${esc(cname(c))}</option>`).join("")}</select>
+function uploadAsk(){modal(ic("up")+" "+T("upload"),`<label class="fl">${L("Weka kwenye kundi","Save into category")}</label><select class="in" id="upCat"><option value="auto">⚡ ${L("Panga kiotomatiki (kwa aina ya faili)","Auto-sort (by file type)")}</option>${CATS.map(c=>c.subs?c.subs.filter(s=>s[0]!=="camera"||camOK()).map(s=>`<option value="${c.k}|${s[0]}">${esc(cname(c))} › ${esc(s[1][LANG==="en"?1:0])}</option>`).join(""):`<option value="${c.k}|">${esc(cname(c))}</option>`).join("")}</select>
  <p class="note">${L("Hakuna kikomo cha idadi wala ukubwa wa faili kutoka kwa app - kikomo pekee ni nafasi iliyobaki kwenye kifaa chako.","There is no limit on the number or size of files from the app - the only limit is the free space on your device.")}</p><label class="chk"><input type="checkbox" id="upZip" ${LS.ma_unzip!=="0"?"checked":""}> ${L("Fungua ZIP na upange faili zilizomo","Open ZIP files and sort what is inside")}</label>
  <div class="upgrid"><button class="upb" data-up="file"><span>📄</span><b>${L("Faili moja / kadhaa","One / several files")}</b></button><button class="upb" data-up="folder"><span>📁</span><b>${L("Folda zima","Whole folder")}</b></button><button class="upb" data-up="zip"><span>🗜</span><b>${L("Faili la ZIP","ZIP file")}</b></button></div>
  <p class="note">${L("Ukichagua 'Panga kiotomatiki', programu inasoma jina la faili na jina la folda (mf. Historia/Form 2/notes.pdf) kisha inaipeleka kwenye kundi na somo sahihi. Pia unaweza kuburuta folda zima ndani ya dirisha.","With 'Auto-sort', the app reads the file and folder names (e.g. History/Form 2/notes.pdf) and puts each file into the right category and subject. You can also drag a whole folder into the window.")}</p>
@@ -755,8 +755,8 @@ let shown=[];
 function vCat(){const c=CAT(route.cat);const inCat=FILES.filter(f=>f.cat===c.k);const subsOk=c.subs?c.subs.filter(s=>!s[2]||unlocked):[];
  shown=sortList(inCat.filter(f=>(!route.sub||f.sub===route.sub)&&visible(f)));const size=inCat.reduce((a,f)=>a+f.size,0);
  return`<div class="cathead"><button class="btn w sm" id="cBack">${ic("back")}</button><img src="assets/ic/${c.k}.jpg" alt=""><div><h2>${esc(cname(c))}${c.lock?" 🔒":""}</h2><div class="mu">${inCat.length} ${L("faili","files")} • ${hsize(size)}${route.sub?" • "+esc(subName(c.k,route.sub)):""}</div></div></div>
- ${c.subs?`<div class="subs"><button class="chip ${!route.sub?"on":""}" data-sub="">${T("all")}<span class="n">${inCat.filter(visible).length}</span></button>${c.subs.map(s=>`<button class="chip ${route.sub===s[0]?"on":""}" data-sub="${s[0]}">${s[2]?"🔒 ":""}${esc(s[1][LANG==="en"?1:0])}<span class="n">${inCat.filter(f=>f.sub===s[0]).length}</span></button>`).join("")}</div>`:""}
- <div class="tools"><button class="btn g" id="cUp">${ic("up")} ${L("PAKIA","UPLOAD")}</button><button class="btn g" id="cFold">📁 ${L("FOLDA / ZIP","FOLDER / ZIP")}</button>${c.k==="gallery"?`<button class="btn r" id="cCam">📷 ${L("PIGA PICHA","TAKE PHOTO")}</button>`:""}${c.k==="gallery"&&route.sub==="camera"?`<button class="btn w sm" id="cDate">🕒 ${L("Onesha lini zilipigwa","Show when taken")}: <b>${LS.ma_camdate!=="0"?L("NDIYO","YES"):L("HAPANA","NO")}</b></button>`:""}${c.k==="scanned"?`<button class="btn" id="cScan">${ic("scan")} ${L("SKANI","SCAN")}</button>`:""}<button class="btn" id="cLink">${ic("web")} ${L("Kutoka link","From link")}</button><button class="btn y" id="cArr">${ic("arrange")} ${T("autoarr")}</button>
+ ${c.subs?`<div class="subs"><button class="chip ${!route.sub?"on":""}" data-sub="">${T("all")}<span class="n">${inCat.filter(visible).length}</span></button>${c.subs.filter(s=>s[0]!=="camera"||camOK()||inCat.some(f=>f.sub==="camera")).map(s=>`<button class="chip ${route.sub===s[0]?"on":""}" data-sub="${s[0]}">${s[2]?"🔒 ":""}${esc(s[1][LANG==="en"?1:0])}<span class="n">${inCat.filter(f=>f.sub===s[0]).length}</span></button>`).join("")}</div>`:""}
+ <div class="tools"><button class="btn g" id="cUp">${ic("up")} ${L("PAKIA","UPLOAD")}</button><button class="btn g" id="cFold">📁 ${L("FOLDA / ZIP","FOLDER / ZIP")}</button>${c.k==="gallery"&&camOK()?`<button class="btn r" id="cCam">📷 ${L("PIGA PICHA","TAKE PHOTO")}</button>`:""}${c.k==="gallery"&&route.sub==="camera"?`<button class="btn w sm" id="cDate">🕒 ${L("Onesha lini zilipigwa","Show when taken")}: <b>${LS.ma_camdate!=="0"?L("NDIYO","YES"):L("HAPANA","NO")}</b></button>`:""}${c.k==="scanned"?`<button class="btn" id="cScan">${ic("scan")} ${L("SKANI","SCAN")}</button>`:""}<button class="btn" id="cLink">${ic("web")} ${L("Kutoka link","From link")}</button><button class="btn y" id="cArr">${ic("arrange")} ${T("autoarr")}</button>
  <select id="cSort"><option value="added">${L("Mpya kwanza","Newest first")}</option><option value="name">${L("Jina (A-Z)","Name (A-Z)")}</option><option value="size">${L("Ukubwa","Size")}</option><option value="type">${L("Aina","Type")}</option></select>
  <button class="btn w sm" id="cView">${viewMode==="shelf"?"☰ "+L("Orodha","List"):"📚 "+L("Rafu","Shelf")}</button><button class="btn w sm" id="cSel">${selMode?"✖ "+L("Acha kuchagua","Cancel select"):"☑ "+L("Chagua","Select")}</button>
  ${selMode?`<button class="btn sm" id="sDl">${ic("down")} ${L("Pakua","Download")} (${selected.size})</button><button class="btn r sm" id="sDel">${ic("x")} ${L("Futa","Delete")} (${selected.size})</button><button class="btn w sm" id="sAll">${L("Chagua zote","Select all")}</button>`:""}</div>
@@ -1036,7 +1036,7 @@ function vHelp(){const q=[[L("Ninapokeaje maboresho (updates)?","How do I receiv
  [L("Msomaji wa sauti hasomi Kiswahili vizuri","The voice reader does not read Swahili well"),L("Sakinisha sauti ya Kiswahili: Android › Text-to-speech › Google › Kiswahili. Windows › Speech › Add voices.","Install a Swahili voice: Android › Text-to-speech › Google › Swahili. Windows › Speech › Add voices.")],
  [L("Panga kiotomatiki inafanyaje?","How does Auto Arrange work?"),L("Inasoma majina ya faili na kuzipeleka kwenye somo (Historia, Jiografia...) au kundi sahihi (Mitihani, Notes, Barua, Picha, Sauti).","It reads file names and moves files to the right subject (History, Geography...) or category (Exams, Notes, Letters, Pictures, Audio).")]];
  return`<div class="pg"><h2>${ic("help")} ${T("n_help")}</h2>${q.map(([a,b])=>`<div class="card"><h3>❓ ${esc(a)}</h3><p style="margin:0;color:#334">${esc(b)}</p></div>`).join("")}<div class="card"><h3>📞 ${L("Mawasiliano","Contact")}</h3><p style="margin:0">${contactLine()}</p></div></div>`}
-function vMore(){const it=[["reader","voice","n_voice","#1d5fe0"],["downloads","down","n_down","#16a34a"],["scanner","scan","n_scan","#5c6bc0"],["settings","set","n_set","#546e7a"],["about","info","n_about","#1565c0"],["help","help","n_help","#1d9bf0"],["camera","img","n_cam","#d81b60"],["themes","more","n_theme","#8e24aa"],["updates","down","n_upd","#00897b"],["exit","exit","n_exit","#e53935"]];
+function vMore(){const it=[["reader","voice","n_voice","#1d5fe0"],["downloads","down","n_down","#16a34a"],["scanner","scan","n_scan","#5c6bc0"],["settings","set","n_set","#546e7a"],["about","info","n_about","#1565c0"],["help","help","n_help","#1d9bf0"],...(camOK()?[["camera","img","n_cam","#d81b60"]]:[]),["themes","more","n_theme","#8e24aa"],["updates","down","n_upd","#00897b"],["exit","exit","n_exit","#e53935"]];
  return`<div class="pg"><h2>${ic("more")} ${T("n_more")}</h2><div class="mf" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">${it.map(([g,i,k,c])=>`<button class="mfb" data-gox="${g}"><span class="mi" style="background:${c}">${ic(i)}</span>${T(k)}</button>`).join("")}</div></div>`}
 after.more=()=>document.querySelectorAll("[data-gox]").forEach(b=>b.onclick=()=>go(b.dataset.gox));
 
@@ -1246,6 +1246,8 @@ const Clock={get i(){const n=CLOCKS.findIndex(c=>c.k===LS.ma_clock);return n<0?0
   document.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{Clock.i=+b.dataset.pk;closeModal(true);Clock.paint();toast("✔ "+CLOCKS[Clock.i].n[LANG==="en"?1:0])})}};
 setInterval(()=>{if(!document.hidden)Clock.paint()},1000);
 
+// Kamera ya Gallery inaonekana kwenye simu/APK tu, si kwenye PC
+function camOK(){return !IS_PC&&(IS_APK()||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent))}
 // ===================================================================== v1.3: CAMERA → "TAKEN BY CAMERA"
 const Cam={stream:null,facing:LS.ma_camface||"environment",torch:false,
  async start(){this.stop();const v=$("cmV");if(!v)return;$("cmInfo").textContent="";
@@ -1297,7 +1299,7 @@ function bindThemes(root){(root||document).querySelectorAll("[data-th]").forEach
 function themePick(){modal("🎨 "+L("Chagua Mandhari","Choose a Theme"),themeGrid()+`<p class="note">${L("Mandhari yanabadilisha rangi tu - faili na mipangilio yako havibadiliki.","Themes only change colours - your files and settings stay the same.")}</p>`);bindThemes($("modB"))}
 
 // ===================================================================== v1.4: RECEIVE UPDATES (POKEA MABORESHO)
-const APP_VER="1.4.4";
+const APP_VER="1.4.5";
 const UPD_DEF="https://edwinmasai-collab.github.io/massai-archive/";   // anwani ya seva ya maboresho (mf. GitHub Pages) - inaweza kuwekwa kwenye Mipangilio
 const verN=v=>String(v||0).split(".").map(Number).reduce((a,x,i)=>a+(x||0)*Math.pow(1000,3-i),0);
 const Upd={info:null,

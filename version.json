@@ -1,18 +1,17 @@
 {
  "app": "MASSAI ARCHIVE PRO",
- "version": "1.4.4",
+ "version": "1.4.5",
  "date": "2026-12-19",
- "size": 4925682,
- "zip": "MASSAI_ARCHIVE_PRO_v1.4.4.zip",
+ "size": 4926036,
+ "zip": "MASSAI_ARCHIVE_PRO_v1.4.5.zip",
  "notes": [
-  "Kitufe cha Toka kimerekebishwa kwenye APK",
-  "Msomaji wa sauti unatumia sauti ya Android (Text-to-Speech) kwenye APK"
+  "Kamera ya Gallery inaonekana kwenye simu/APK tu (imeondolewa kwenye PC)"
  ],
  "files": [
   {
    "p": "index.html",
-   "h": "fa323930f5a4348a",
-   "s": 204951
+   "h": "c91f4eae95a29712",
+   "s": 205305
   },
   {
    "p": "manifest.webmanifest",
@@ -21,7 +20,7 @@
   },
   {
    "p": "sw.js",
-   "h": "8710d3e728957286",
+   "h": "ab96f79b2cb9cd48",
    "s": 4034
   },
   {
