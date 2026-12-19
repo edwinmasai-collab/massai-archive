@@ -1,0 +1,77 @@
+# Inajenga APK ya MASSAI ARCHIVE PRO kila mafaili yanapobadilishwa (au kwa kubofya "Run workflow").
+# APK inafungua app kutoka GitHub Pages; baada ya kufunguliwa mara moja inafanya kazi bila mtandao,
+# na maboresho yanaingia kwa kitufe cha ⟳ bila kugusa data.
+name: Build APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 17}
+      - name: Tayarisha mradi wa Capacitor
+        run: |
+          mkdir -p build/www
+          rsync -a --exclude build --exclude .github --exclude '*.sh' --exclude '*.txt' --exclude '*.py' ./ build/www/
+          cd build
+          npm init -y >/dev/null
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          cat > capacitor.config.json <<'JSON'
+          {
+            "appId": "tz.massai.archivepro",
+            "appName": "MASSAI ARCHIVE PRO",
+            "webDir": "www",
+            "server": {
+              "url": "https://edwinmasai-collab.github.io/massai-archive/index.html",
+              "allowNavigation": ["edwinmasai-collab.github.io"],
+              "errorPath": "offline.html"
+            },
+            "android": {"allowMixedContent": false}
+          }
+          JSON
+          cat > www/offline.html <<'HTML'
+          <!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MASSAI ARCHIVE PRO</title></head>
+          <body style="margin:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:sans-serif;color:#fff;text-align:center;background:radial-gradient(60% 50% at 50% 40%,#0d3aa6,#020615)">
+          <img src="assets/icon-192.png" style="width:120px;border-radius:26px"><h2 style="margin:0">MASSAI ARCHIVE PRO</h2>
+          <p style="max-width:300px">Washa data au WiFi kwa mara ya kwanza tu ili app ijisakinishe. Baada ya hapo itafanya kazi bila mtandao.<br><br>Turn on data/WiFi the first time only. After that it works offline.</p>
+          <button onclick="location.href='https://edwinmasai-collab.github.io/massai-archive/index.html'" style="padding:12px 26px;border:0;border-radius:24px;background:#ffd21f;font-weight:900;font-size:16px">JARIBU TENA / RETRY</button>
+          <p style="font-size:12px;opacity:.7">Edwin Brown Massai © 2026 • Haters make us perfect</p></body></html>
+          HTML
+          npx cap add android
+          npx cap sync android
+      - name: Ruhusa (kamera, sauti, mafaili) na ikoni
+        run: |
+          M=build/android/app/src/main/AndroidManifest.xml
+          sed -i 's#<application#<uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <application#' $M
+          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            n=${d%%:*}; s=${d##*:}; dir=build/android/app/src/main/res/mipmap-$n
+            mkdir -p $dir
+            convert assets/icon-512.png -resize ${s}x${s} $dir/ic_launcher.png
+            convert assets/icon-512.png -resize ${s}x${s} $dir/ic_launcher_round.png
+            convert assets/icon-512.png -resize ${s}x${s} $dir/ic_launcher_foreground.png
+          done
+          rm -rf build/android/app/src/main/res/mipmap-anydpi-v26
+      - name: Jenga APK
+        working-directory: build/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../../MASSAI_ARCHIVE_PRO.apk
+      - uses: actions/upload-artifact@v4
+        with: {name: MASSAI_ARCHIVE_PRO_APK, path: MASSAI_ARCHIVE_PRO.apk}
+      - name: Weka APK kwenye Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: MASSAI ARCHIVE PRO - APK
+          body: "Pakua MASSAI_ARCHIVE_PRO.apk hapa chini na uisakinishe kwenye simu. Edwin Brown Massai © 2026 - Haters make us perfect"
+          files: MASSAI_ARCHIVE_PRO.apk
+          make_latest: true

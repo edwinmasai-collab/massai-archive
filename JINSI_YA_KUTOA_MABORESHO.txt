@@ -1,0 +1,16 @@
+JINSI YA KUTOA MABORESHO (KWA MMILIKI - Edwin Brown Massai)
+===========================================================
+Maboresho yanakaa mtandaoni (GitHub Pages - bure). App za watumiaji zinasoma
+"version.json" kutoka hapo na kupakua mafaili mapya.
+
+MARA MOJA TU (kuandaa):
+1. GitHub > New repository > jina mf. massai-archive (Public).
+2. Pakia mafaili YOTE ya folda hii (index.html, sw.js, version.json, manifest.webmanifest, assets/...).
+3. Settings > Pages > Branch: main / (root) > Save.
+   Anwani itakuwa:  https://JINA-LAKO.github.io/massai-archive/
+4. Kwenye app: Mipangilio > Anwani ya maboresho > weka anwani hiyo > Hifadhi.
+
+KILA TOLEO JIPYA:
+1. Claude anakutengenezea toleo jipya (lina version.json mpya yenye namba kubwa zaidi, mf. 1.5).
+2. Pakia mafaili mapya juu ya yale ya GitHub (Replace).
+3. Watumiaji wakibofya ⟳ POKEA MABORESHO wanapata toleo jipya - data zao zinabaki.

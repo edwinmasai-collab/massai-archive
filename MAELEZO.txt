@@ -1,0 +1,51 @@
+MASSAI ARCHIVE PRO  v1.0  -  Store • Organize • Access • Anywhere
+Edwin Brown Massai, Copyright © 2026. All rights reserved.  Haters make us perfect
+=====================================================================
+
+KWENYE KOMPYUTA (Windows)
+  1. Toa (Extract) folda hii yote. Usitenganishe faili - "assets" lazima ibaki pembeni.
+  2. Bofya mara mbili index.html -> itafunguka kwenye Chrome au Edge.
+     (Ukipenda: Chrome/Edge menyu > "Install" / "Apps > Install this site as an app".)
+  3. Intro itacheza. Bonyeza "Toka / Exit" (au ✕ juu kulia) kufunga app.
+
+KWENYE SIMU (Android, kupitia Termux uliyonayo)
+  1. Weka zip hii kwenye folda ya Download ya simu.
+  2. Fungua Termux na andika:
+       cd ~/storage/downloads && unzip -o MASSAI_ARCHIVE_PRO.zip
+       bash ~/storage/downloads/MASSAI_ARCHIVE_PRO/MASSAI_ARCHIVE_simu.sh
+  3. Kwenye Chrome: menyu (⋮) > "Add to Home screen" - utapata ikoni ya MASSAI ARCHIVE.
+  (APK halisi itakuja ukiunganisha GitHub.)
+
+MUHIMU
+  * Nenosiri la "Maandiko Binafsi" na "Picha > Binafsi" ni nukta ( . ). Libadilishe kwenye Mipangilio.
+  * Faili zote zinahifadhiwa NDANI ya kifaa hiki tu (hakuna kikomo cha app - kikomo ni nafasi ya kifaa).
+    Kila kifaa/kivinjari kina archive yake. Tumia Mipangilio > Backup kupakua nakala.
+  * Msomaji wa sauti wa Kiswahili unahitaji sauti ya Kiswahili kwenye kifaa
+    (Android: Text-to-speech > Google > Kiswahili; Windows: Speech > Add voices).
+
+==================== MABORESHO v1.3 ====================
+1. KUPAKIA: PAKIA > chagua "Faili moja/kadhaa", "Folda zima" au "Faili la ZIP".
+   Ukichagua "Panga kiotomatiki", kila faili linapelekwa kwenye kundi na somo lake
+   (kwa kusoma jina la faili na la folda). ZIP inafunguliwa yenyewe. Kwenye PC unaweza
+   pia kuburuta folda zima ndani ya dirisha.
+2. PROFAILI: gusa picha yako juu kulia > badili picha (faili au kamera), jina, cheo,
+   kauli mbiu na namba. "Rudisha picha ya awali" inarudisha picha ya mwanzo.
+3. SAA NA KALENDA: chini ya kitufe cha Toka (PC) na juu ya ukurasa wa mwanzo (simu).
+   Mitindo 8: tumia < > au kitufe cha mraba kuchagua.
+4. KAMERA: Gallery > PIGA PICHA. Picha zinaenda "Zilizopigwa na Kamera (Taken by Camera)".
+   "Tarehe kwenye picha" = kuandika tarehe/saa juu ya picha yenyewe.
+   "Onesha lini zilipigwa" = kuonesha au kuficha tarehe chini ya picha kwenye rafu.
+
+==================== MABORESHO v1.4 ====================
+1. POKEA MABORESHO (UPDATES): kitufe ⟳ juu, au Mipangilio > POKEA MABORESHO.
+   - Ukiwa mtandaoni, app inaangalia kama kuna toleo jipya. Ukibofya POKEA MABORESHO
+     inapakua mafaili yaliyobadilika TU, kisha unafungua toleo jipya.
+   - Faili, picha, profaili, nenosiri na mipangilio HAVIGUSWI kamwe.
+   - Upakuaji ukikatika, hakuna kinachobadilika (toleo la sasa linabaki).
+   - "Rudi toleo la awali" inarudisha toleo lililotangulia ikihitajika.
+   - Mara ya kwanza weka "Anwani ya maboresho" (Mipangilio) - anwani ya GitHub Pages.
+   - App ikifunguliwa moja kwa moja kama faili (file://), utapakua ZIP ya maboresho na
+     kuifungua juu ya folda ileile - data zinabaki.
+2. MANDHARI: kitufe 🎨 juu au Mipangilio > Mandhari:
+   MASSAI Bluu (default), Cyber Neon, Studio Live, Bendera ya Tanzania, Mecha Nyeupe, Machungwa Carbon.
+3. Video ya kutoka imeondolewa: ukibonyeza Toka, app inafunga moja kwa moja.

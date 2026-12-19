@@ -1,0 +1,137 @@
+{
+ "app": "MASSAI ARCHIVE PRO",
+ "version": "1.4.1",
+ "date": "2026-12-19",
+ "size": 4922868,
+ "zip": "MASSAI_ARCHIVE_PRO_v1.4.1.zip",
+ "notes": [
+  "Toleo la PC (EXE) limeongezwa",
+  "Kitufe cha Toka kinafunga dirisha la programu ya PC",
+  "Anwani ya maboresho imewekwa tayari"
+ ],
+ "files": [
+  {
+   "p": "index.html",
+   "h": "f4e7c5cab155fb42",
+   "s": 202177
+  },
+  {
+   "p": "manifest.webmanifest",
+   "h": "47f5704cea7317b4",
+   "s": 456
+  },
+  {
+   "p": "sw.js",
+   "h": "b9f49da99918434c",
+   "s": 3994
+  },
+  {
+   "p": "assets/icon-192.png",
+   "h": "bfcbd362e317e77d",
+   "s": 87681
+  },
+  {
+   "p": "assets/icon-512.png",
+   "h": "c649ae54abb33fae",
+   "s": 486624
+  },
+  {
+   "p": "assets/icon-64.png",
+   "h": "be623c3510736b3c",
+   "s": 12220
+  },
+  {
+   "p": "assets/intro.mp4",
+   "h": "f144162c8a0245e2",
+   "s": 1857761
+  },
+  {
+   "p": "assets/owner.png",
+   "h": "4a2c84a60438cbd7",
+   "s": 168661
+  },
+  {
+   "p": "assets/ic/audio.jpg",
+   "h": "5c337aa0b4af0d7b",
+   "s": 6420
+  },
+  {
+   "p": "assets/ic/books.jpg",
+   "h": "4148a5583ab63df0",
+   "s": 8625
+  },
+  {
+   "p": "assets/ic/exams.jpg",
+   "h": "6a40019bf1264ae7",
+   "s": 7176
+  },
+  {
+   "p": "assets/ic/fiction.jpg",
+   "h": "ed1638ca0a08e030",
+   "s": 6123
+  },
+  {
+   "p": "assets/ic/gallery.jpg",
+   "h": "8f63dfb49585c433",
+   "s": 9709
+  },
+  {
+   "p": "assets/ic/letters.jpg",
+   "h": "2e49dcdd10a40134",
+   "s": 5803
+  },
+  {
+   "p": "assets/ic/magazines.jpg",
+   "h": "8174f0bc56586ae5",
+   "s": 8429
+  },
+  {
+   "p": "assets/ic/nonfiction.jpg",
+   "h": "9f9d48ec4fa13793",
+   "s": 8049
+  },
+  {
+   "p": "assets/ic/notes.jpg",
+   "h": "c50f55a4d279e4b1",
+   "s": 7629
+  },
+  {
+   "p": "assets/ic/other.jpg",
+   "h": "6571e7f964b827cc",
+   "s": 6532
+  },
+  {
+   "p": "assets/ic/personal.jpg",
+   "h": "123a59b92cf16002",
+   "s": 6417
+  },
+  {
+   "p": "assets/ic/scanned.jpg",
+   "h": "30af390ed529b2f2",
+   "s": 8625
+  },
+  {
+   "p": "assets/lib/jszip.min.js",
+   "h": "978d62b5749a47f1",
+   "s": 97781
+  },
+  {
+   "p": "assets/lib/mammoth.browser.min.js",
+   "h": "2619a10efc6669aa",
+   "s": 405200
+  },
+  {
+   "p": "assets/lib/pdf.min.js",
+   "h": "4463aee3549b8bcd",
+   "s": 377116
+  },
+  {
+   "p": "assets/lib/pdf.worker.min.js",
+   "h": "c3d04ea27491c707",
+   "s": 1133660
+  },
+  {
+   "p": "version.json"
+  }
+ ]
+}
